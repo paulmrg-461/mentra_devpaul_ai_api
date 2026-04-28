@@ -5,7 +5,7 @@ dotenv.config();
 
 const configSchema = z.object({
   GROQ_API_KEY: z.string(),
-  PORT: z.string().default('3000'),
+  PORT: z.string().default('1717'),
   NODE_ENV: z.string().default('development'),
   CORS_ORIGINS: z.string().default('*'),
   MAX_QUERY_LENGTH: z.string().default('10000'),

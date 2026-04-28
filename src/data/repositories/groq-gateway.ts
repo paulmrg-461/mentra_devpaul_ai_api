@@ -54,6 +54,22 @@ export class GroqGateway implements IAIGateway {
     );
   }
 
+  async generateResponseStream(prompt: string, onChunk: (chunk: string) => void): Promise<void> {
+    const stream = await this.client.chat.completions.create({
+      messages: [
+        { role: 'system', content: this.config.systemPrompt },
+        { role: 'user', content: prompt },
+      ],
+      model: this.config.textModel,
+      stream: true,
+    });
+
+    for await (const chunk of stream) {
+      const content = chunk.choices[0]?.delta?.content || '';
+      if (content) onChunk(content);
+    }
+  }
+
   async analyzeImage(prompt: string, imageBase64: string): Promise<string> {
     const formattedBase64 = imageBase64.startsWith('data:image')
       ? imageBase64

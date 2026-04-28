@@ -8,6 +8,7 @@ export class QueryController {
   async handle(request: FastifyRequest, reply: FastifyReply) {
     const bodySchema = z.object({
       query: z.string().min(1, 'La consulta no puede estar vacía'),
+      context: z.string().optional(),
     });
 
     const parsed = bodySchema.safeParse(request.body);
@@ -20,7 +21,10 @@ export class QueryController {
     }
 
     try {
-      const response = await this.processQuery.execute(parsed.data.query);
+      const fullQuery = parsed.data.context
+        ? `${parsed.data.query}\n\nContexto:\n${parsed.data.context}`
+        : parsed.data.query;
+      const response = await this.processQuery.execute(fullQuery);
       return reply.send({ response });
     } catch (error: any) {
       console.error('Error handling query:', error);
